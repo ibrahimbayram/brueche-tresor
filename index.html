@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Tresor-Knacker – Brüche multiplizieren und dividieren</title>
+<meta name="claude:search" content="Endloses Lernspiel für den Mathematikunterricht: Brüche multiplizieren und dividieren. Zufällige Aufgaben, drei Leben, Punkte und Serien, Tresor-Escape-Thema. Ähnlich wie ein Quiz oder Escape Room für Schulklassen.">
+<style>
+:root{--bg:#fff8ee;--card:#ffffff;--ink:#2b2118;--mut:#6f6254;--acc:#d9480f;--ok:#2b8a3e;--bad:#c92a2a;--line:#e8d9c3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1510;--card:#2a2018;--ink:#f6ead9;--mut:#b9a68f;--acc:#ff8c4a;--ok:#69db7c;--bad:#ff8787;--line:#4a3a2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1510;--card:#2a2018;--ink:#f6ead9;--mut:#b9a68f;--acc:#ff8c4a;--ok:#69db7c;--bad:#ff8787;--line:#4a3a2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:.2em 0;color:var(--acc)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;text-align:center}
+.mut{color:var(--mut)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#fff;cursor:pointer;margin:4px}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.sel{outline:3px solid var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.locks{display:flex;gap:8px;justify-content:center;font-size:1.8rem}
+.sum{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.8rem;flex-wrap:wrap;margin:10px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.fr span:first-child{border-bottom:3px solid currentColor;padding:0 8px 2px}
+.fr span:last-child{padding:2px 8px 0}
+.ans{display:inline-flex;flex-direction:column;gap:4px;align-items:center}
+input{width:78px;font:inherit;font-size:1.3rem;text-align:center;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar{height:3px;width:78px;background:var(--ink)}
+.msg{min-height:1.6em;font-weight:700;margin-top:8px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.big{font-size:2.6rem;font-weight:800;color:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="start">
+  <h1>▌DER TRESOR-KNACKER</h1>
+  <div class="card">
+    <p>Graf Nenner hat die Rezepte weggeschlossen! Jeder Tresor hat 5 Schlösser. Knackt so viele Tresore wie möglich, bevor eure 3 Leben weg sind.</p>
+    <p><b>Deine Nummer:</b> <input id="num" type="text" inputmode="numeric" maxlength="6" aria-label="Schülernummer" style="width:100px"></p><p><b>Was wollt ihr üben?</b></p>
+    <div id="modes"></div>
+    <p><button id="go">Spiel starten</button></p>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <div class="top"><div><b id="sc"></b> <span class="mut" id="st"></span></div><div id="lives" style="font-size:1.3rem"></div></div>
+  <div class="card">
+    <div class="locks" id="locks"></div>
+    <div class="mut" id="stat" style="margin-top:6px"></div>
+    <div class="sum" id="sum"></div>
+    <div class="ans"><input id="n" type="number" inputmode="numeric" aria-label="Zähler"><div class="bar"></div><input id="d" type="number" inputmode="numeric" aria-label="Nenner"></div>
+    <div style="margin-top:10px"><button id="chk">Prüfen</button><button class="alt" id="hint">Tipp</button><button class="alt" id="fin">Beenden</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<div id="over" hidden>
+  <div class="card">
+    <div style="font-size:3rem">🌫️🪦</div>
+    <h1 id="oh">Das Rezept ist zu Asche zerfallen!</h1>
+    <p>Ihr habt <b id="tres">0</b> Tresore geknackt und <b id="pts">0</b> Punkte geholt.</p>
+    <p class="mut">Beste Serie: <span id="bst">0</span> in Folge</p><div id="rep" style="text-align:left;display:inline-block"></div><p class="mut" id="sent">Zeige dieses Ergebnis deinem Lehrer oder schicke ihm den Text:</p><p id="code" style="font-weight:700;user-select:all;word-break:break-word"></p><button class="alt" id="cp">Ergebnis kopieren</button>
+    <button id="again">Nochmal spielen</button>
+  </div>
+</div>
+<div id="teach" hidden><h1>Lehrer-Übersicht</h1><div class="card" style="overflow-x:auto"><table id="tb" style="width:100%;border-collapse:collapse;font-size:.9rem"></table><p class="mut" id="tn"></p></div></div>
+</main>
+<script>
+var $=function(x){return document.getElementById(x)};
+var MODES=[['mul','✖️ Multiplizieren'],['div','➗ Dividieren'],['mix','🎲 Gemischt']];
+var mode='mix',lives,score,streak,best,tres,lock,q;
+function gcd(a,b){return b?gcd(b,a%b):Math.abs(a)}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function fr(f){return '<span class="fr"><span>'+f[0]+'</span><span>'+f[1]+'</span></span>'}
+function frac(){var d=rnd(2,9),n=rnd(1,d+3);return [n,d]}
+function make(){
+  var op=mode==='mix'?(Math.random()<.5?'mul':'div'):mode,a,b,r,k=0;
+  do{
+    a=frac();b=frac();
+    r=op==='mul'?[a[0]*b[0],a[1]*b[1]]:[a[0]*b[1],a[1]*b[0]];
+    k++;
+  }while(k<50&&(gcd(a[0],a[1])>1||gcd(b[0],b[1])>1||(q&&q.s===a+op+b)));
+  var g=gcd(r[0],r[1]);
+  return {a:a,b:b,op:op,s:a+op+b,r:[r[0]/g,r[1]/g]};
+}
+function draw(){
+  $('sc').textContent=score+' Punkte';
+  $('st').textContent=streak>1?'🔥 Serie '+streak:'';
+  $('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+  var h='';for(var i=0;i<5;i++)h+=(i<lock?'🔓':'🔒');
+  $('locks').textContent=h;
+  $('stat').textContent='Tresor Nr. '+(tres+1)+' · Schloss '+(lock+1)+' von 5 · '+(q.op==='mul'?'Multipliziere':'Dividiere');
+  $('sum').innerHTML=fr(q.a)+' <b>'+(q.op==='mul'?'·':':')+'</b> '+fr(q.b)+' <b>=</b>';
+  $('n').value='';$('d').value='';$('n').focus();
+}
+function msg(s,c){$('msg').textContent=s;$('msg').className='msg '+c}
+function show(id){['start','game','over'].forEach(function(k){$(k).hidden=(k!==id)})}
+var st,num='',docRef=null,db=null;
+function pct(a,b){return b?Math.round(100*a/b):0}
+function level(){var t=st.ok+st.bad,p=pct(st.ok,t);return t<5?['⚪','Zu wenige Aufgaben']:p>=85?['🟢','Sicher']:p>=60?['🟡','Fast sicher']:['🔴','Nochmal üben']}
+function payload(done){var t=st.ok+st.bad;return {num:num,mode:mode,ok:st.ok,bad:st.bad,red:st.red,total:t,pct:pct(st.ok,t),mulOk:st.mulOk,mulN:st.mulN,divOk:st.divOk,divN:st.divN,score:score,tres:tres,best:best,level:level()[1],done:!!done,at:Date.now()}}
+function save(done){if(!docRef)return;docRef.set(payload(done)).then(function(){$('sent').textContent='✅ Ergebnis wurde an deinen Lehrer gesendet.'},function(){$('sent').textContent='Zeige dieses Ergebnis deinem Lehrer.'})}
+function rec(ok,red){st[ok?'ok':'bad']++;if(ok&&red)st.red++;if(q.op==='mul'){st.mulN++;if(ok)st.mulOk++}else{st.divN++;if(ok)st.divOk++}save(false)}
+function finish(){
+  $('tres').textContent=tres;$('pts').textContent=score;$('bst').textContent=best;
+  $('oh').textContent=lives<=0?'Das Rezept ist zu Asche zerfallen!':'Spiel beendet';
+  var t=st.ok+st.bad,L=level();
+  var rows=['Nummer: '+num,'Richtig: '+st.ok+' von '+t+' ('+pct(st.ok,t)+' %)','Richtig gekürzt: '+st.red+' von '+st.ok,'Multiplizieren: '+st.mulOk+' von '+st.mulN,'Dividieren: '+st.divOk+' von '+st.divN,'Einschätzung: '+L[0]+' '+L[1]];
+  $('rep').textContent='';rows.forEach(function(r){var p=document.createElement('div');p.textContent=r;$('rep').appendChild(p)});
+  var cd='Nr. '+num+' | '+st.ok+'/'+t+' richtig ('+pct(st.ok,t)+' %) | gekürzt '+st.red+' | Mal '+st.mulOk+'/'+st.mulN+' | Geteilt '+st.divOk+'/'+st.divN+' | '+L[0]+' '+L[1];$('code').textContent=cd;$('cp').textContent='Ergebnis kopieren';save(true);show('over');
+}
+function begin(){
+  num=$('num').value.trim();
+  if(!num){$('num').focus();$('num').style.borderColor='var(--bad)';return}
+  st={ok:0,bad:0,red:0,mulOk:0,mulN:0,divOk:0,divN:0};
+  lives=3;score=0;streak=0;best=0;tres=0;lock=0;q=make();show('game');msg('','');draw();
+}
+var busy=false;
+$('chk').onclick=function(){
+  if(busy)return;
+  var n=parseInt($('n').value,10),d=parseInt($('d').value,10);
+  if(isNaN(n)||isNaN(d)||d<=0){msg('Bitte Zähler und Nenner eintragen.','bad');return}
+  if(n*q.r[1]===d*q.r[0]){
+    var red=(n===q.r[0]&&d===q.r[1]);
+    streak++;if(streak>best)best=streak;rec(true,red);
+    score+=red?10:5;
+    msg(red?'Richtig und gekürzt! +10':'Richtig, aber kürzen nicht vergessen: '+q.r[0]+'/'+q.r[1]+' +5','ok');
+    lock++;busy=true;
+    setTimeout(function(){
+      busy=false;
+      if(lock>=5){lock=0;tres++;score+=25;msg('🎉 Tresor geknackt! Rezept gerettet, +25 Bonus','ok');}
+      q=make();draw();
+    },lock>=5?1800:1400);
+    draw();
+  }else{
+    lives--;streak=0;rec(false,false);draw();
+    if(lives<=0){finish()}
+    else msg('Leider falsch. Noch '+lives+' Leben. Rechnet im Heft nach!','bad');
+  }
+};
+$('hint').onclick=function(){
+  msg(q.op==='mul'?'Tipp: Zähler mal Zähler, Nenner mal Nenner. Dann kürzen.':'Tipp: Dividieren heißt mit dem Kehrwert multiplizieren. Der zweite Bruch wird umgedreht.','');
+};
+$('again').onclick=function(){show('start')};
+$('go').onclick=begin;
+$('cp').onclick=function(){var t=$('code').textContent,f=function(){$('cp').textContent='Bitte Text markieren und kopieren'};try{navigator.clipboard.writeText(t).then(function(){$('cp').textContent='Kopiert ✓'},f)}catch(e){f()}};
+$('fin').onclick=function(){if(st&&(st.ok+st.bad)>0)finish();else show('start')};
+(async function(){
+  try{
+    if(!window.claude)return;
+    var u=await claude.use('user'),d=await claude.use('db');
+    if(!u||!d)return;
+    var id=await u.id();db=d;docRef=db.doc('results/'+id);
+    if(location.hash==='#lehrer'){
+      show('start');$('start').hidden=true;$('teach').hidden=false;
+      db.collection('results').onSnapshot(function(s){
+        var rows=s.docs.map(function(x){return x.data()}).sort(function(a,b){return String(a.num).localeCompare(String(b.num),'de',{numeric:true})});
+        var tb=$('tb');tb.textContent='';
+        var H=['Nr.','Richtig','%','Gekürzt','Mal','Geteilt','Punkte','Einschätzung'];
+        function row(c,tag){var tr=document.createElement('tr');c.forEach(function(v){var e=document.createElement(tag);e.textContent=v;e.style.cssText='padding:6px;border-bottom:1px solid var(--line);text-align:left';tr.appendChild(e)});tb.appendChild(tr)}
+        row(H,'th');
+        rows.forEach(function(r){row([r.num,r.ok+'/'+r.total,r.pct+' %',r.red+'/'+r.ok,r.mulOk+'/'+r.mulN,r.divOk+'/'+r.divN,r.score,r.level+(r.done?'':' (läuft)')],'td')});
+        $('tn').textContent=rows.length+' Schüler';
+      },function(){$('tn').textContent='Keine Berechtigung. Öffne die Übersicht mit deinem eigenen Konto.'});
+    }
+  }catch(e){}
+})();
+['n','d'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter')$('chk').click()})});
+MODES.forEach(function(m){
+  var b=document.createElement('button');b.className='alt'+(m[0]===mode?' sel':'');b.textContent=m[1];
+  b.onclick=function(){mode=m[0];[].forEach.call($('modes').children,function(c){c.classList.remove('sel')});b.classList.add('sel')};
+  $('modes').appendChild(b);
+});
+</script>
+</body>
+</html>
